@@ -1,28 +1,108 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>Clicker de Mineração - Cobre</title>
-    <style>
-        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
-        #money { font-size: 2em; margin: 20px; }
-        button { padding: 10px 20px; font-size: 1.2em; }
-    </style>
+<meta charset="UTF-8">
+<title>Clicker de Mineração</title>
+<style>
+body {font-family: Arial, sans-serif; text-align:center; margin-top:30px;}
+.tabs {margin-bottom:20px;}
+.tab {padding:10px 20px; cursor:pointer; background:#eee; border:none; margin:0 5px;}
+.tab.active {background:#ccc;}
+.section {display:none; padding:20px;}
+.section.active {display:block;}
+button {padding:10px 20px; margin:10px; font-size:1em;}
+#money, #money2 {font-size:1.5em; margin:10px;}
+#clickValue {font-weight:bold;}
+</style>
 </head>
 <body>
-    <h1>Jogo de Clicker de Mineração</h1>
-    <p>Dinheiro ganho: <span id='money'>$0</span></p>
-    <button id='clickBtn'>Mine Copper ($1 per click)</button>
+<h1>Clicker de Mineração</h1>
 
-    <script>
-        let money = 0;
-        const moneyEl = document.getElementById('money');
-        const btn = document.getElementById('clickBtn');
+<div class="tabs">
+  <button class="tab active" onclick="showCopper()">Mine Copper</button>
+  <button class="tab" onclick="showUpgrades()">Upgrades</button>
+</div>
 
-        btn.addEventListener('click', () => {
-            money += 1;
-            moneyEl.textContent = '$' + money;
-        });
-    </script>
+<div id="copperSection" class="section active">
+  <p>Dinheiro ganho: <span id="money">$0</span></p>
+  <button id="clickBtn">Mine Copper ($1 per click)</button>
+</div>
+
+<div id="upgradesSection" class="section">
+  <p>Dinheiro atual: <span id="money2">$0</span></p>
+  <button id="buyIronBtn">Buy Iron ($20) – +$2 per click</button>
+  <button id="buySilverBtn">Buy Silver ($100) – +$5 per click</button>
+  <button id="buyGoldBtn">Buy Gold ($500) – +$10 per click</button>
+  <button id="buyDiamondBtn">Buy Diamond ($1500) – +$20 per click</button>
+  <p>Valor do clique: <span id="clickValue">1</span> $ por clique</p>
+</div>
+
+<script>
+let money = 0;
+let clickValue = 1;
+
+document.getElementById('clickBtn').addEventListener('click', () => {
+  money += clickValue;
+  updateMoney();
+});
+
+document.getElementById('buyIronBtn').addEventListener('click', () => {
+  if (money >= 20) {
+    money -= 20;
+    clickValue = 2;
+    updateMoney();
+    updateClickValue();
+  }
+});
+
+document.getElementById('buySilverBtn').addEventListener('click', () => {
+  if (money >= 100) {
+    money -= 100;
+    clickValue = 5;
+    updateMoney();
+    updateClickValue();
+  }
+});
+
+document.getElementById('buyGoldBtn').addEventListener('click', () => {
+  if (money >= 500) {
+    money -= 500;
+    clickValue = 10;
+    updateMoney();
+    updateClickValue();
+  }
+});
+
+document.getElementById('buyDiamondBtn').addEventListener('click', () => {
+  if (money >= 1500) {
+    money -= 1500;
+    clickValue = 20;
+    updateMoney();
+    updateClickValue();
+  }
+});
+
+function updateMoney() {
+  document.getElementById('money').textContent = '$' + money;
+  document.getElementById('money2').textContent = '$' + money;
+}
+
+function updateClickValue() {
+  document.getElementById('clickValue').textContent = clickValue;
+}
+
+// Initial display
+updateMoney();
+updateClickValue();
+
+function showCopper() {
+  document.getElementById('copperSection').classList.add('active');
+  document.getElementById('upgradesSection').classList.remove('active');
+}
+function showUpgrades() {
+  document.getElementById('upgradesSection').classList.add('active');
+  document.getElementById('copperSection').classList.remove('active');
+}
+</script>
 </body>
 </html>
