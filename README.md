@@ -9,10 +9,10 @@ Você pode comprar upgrades permanentes e temporários para melhorar sua taxa de
 2. Use a aba **Mine Copper** para ganhar dinheiro clicando no botão "Mine Copper".  
 3. Clique na aba **Upgrades** para comprar melhorias:
 
-   - **Iron ($20)** – +$2 por clique  
-   - **Silver ($100)** – +$5 por clique  
-   - **Gold ($500)** – +$10 por clique  
-   - **Diamond ($1500)** – +$20 por clique  
+   - **Iron ($20)** – +$2 per click  
+   - **Silver ($100)** – +$5 per click  
+   - **Gold ($500)** – +$10 per click  
+   - **Diamond ($1500)** – +$20 per click  
    - **Platinum ($3000)** – +$50 per click  
    - **Sapphire ($6000)** – +$100 per click  
    - **Ruby ($12000)** – +$1000 per click  
@@ -22,6 +22,11 @@ Você pode comprar upgrades permanentes e temporários para melhorar sua taxa de
    - **2× Potion ($1,000)** – duplica o valor do clique por **10 minutos**  
    - **4× Potion ($10,000)** – quadruplica o valor do clique por **10 minutos**
 
-4. O dinheiro atual e o valor do clique são exibidos na tela.  
+4. O botão de clique exibe o nome do mineral atual e seu valor por clique (ex.: “Mine Iron (2$ per click)”).  
+5. O dinheiro atual e o valor do clique são exibidos na tela.  
+
+**Observação importante:**  
+- Ao comprar qualquer upgrade **exceto as poções**, o botão correspondente fica **desabilitado** (não pode ser comprado novamente).  
+- As poções permanecem habilitadas mesmo após a compra, podendo ser adquiridas novamente após o término da duração.
 
 Divirta‑se e veja quanto pode minerar! 🚀

@@ -13,6 +13,7 @@ body {font-family: Arial, sans-serif; text-align:center; margin-top:30px;}
 button {padding:10px 20px; margin:10px; font-size:1em;}
 #money, #money2 {font-size:1.5em; margin:10px;}
 #clickValue {font-weight:bold;}
+#potionTimer {margin-top:10px; font-size:0.9em; color:#555;}
 </style>
 </head>
 <body>
@@ -25,7 +26,8 @@ button {padding:10px 20px; margin:10px; font-size:1em;}
 
 <div id="copperSection" class="section active">
   <p>Dinheiro ganho: <span id="money">$0</span></p>
-  <button id="clickBtn">Mine Copper ($1 per click)</button>
+  <button id="clickBtn">Mine Copper (1$ per click)</button>
+  <div id="potionTimer"></div>
 </div>
 
 <div id="upgradesSection" class="section">
@@ -48,9 +50,11 @@ button {padding:10px 20px; margin:10px; font-size:1em;}
 <script>
 let money = 0;
 let baseClickValue = 1; // base multiplier from mineral upgrades
+let currentMineralName = "Copper"; // name displayed on button
 let potionMultiplier = 1; // 1 = none, 2 = 2×, 4 = 4×
 let potionEnd = 0; // timestamp when potion expires
 let autoClickInterval = null; // interval ID for auto-click
+let potionTimerInterval = null; // interval ID for potion countdown
 
 function updateMoney() {
   document.getElementById('money').textContent = '$' + money;
@@ -72,8 +76,11 @@ document.getElementById('buyIronBtn').addEventListener('click', () => {
   if (money >= 20) {
     money -= 20;
     baseClickValue = 2;
+    currentMineralName = "Iron";
     updateMoney();
     updateClickValue();
+    document.getElementById('buyIronBtn').disabled = true;
+    document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
   }
 });
 
@@ -81,8 +88,11 @@ document.getElementById('buySilverBtn').addEventListener('click', () => {
   if (money >= 100) {
     money -= 100;
     baseClickValue = 5;
+    currentMineralName = "Silver";
     updateMoney();
     updateClickValue();
+    document.getElementById('buySilverBtn').disabled = true;
+    document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
   }
 });
 
@@ -90,8 +100,11 @@ document.getElementById('buyGoldBtn').addEventListener('click', () => {
   if (money >= 500) {
     money -= 500;
     baseClickValue = 10;
+    currentMineralName = "Gold";
     updateMoney();
     updateClickValue();
+    document.getElementById('buyGoldBtn').disabled = true;
+    document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
   }
 });
 
@@ -99,8 +112,11 @@ document.getElementById('buyDiamondBtn').addEventListener('click', () => {
   if (money >= 1500) {
     money -= 1500;
     baseClickValue = 20;
+    currentMineralName = "Diamond";
     updateMoney();
     updateClickValue();
+    document.getElementById('buyDiamondBtn').disabled = true;
+    document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
   }
 });
 
@@ -108,8 +124,11 @@ document.getElementById('buyPlatinumBtn').addEventListener('click', () => {
   if (money >= 3000) {
     money -= 3000;
     baseClickValue = 50;
+    currentMineralName = "Platinum";
     updateMoney();
     updateClickValue();
+    document.getElementById('buyPlatinumBtn').disabled = true;
+    document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
   }
 });
 
@@ -117,8 +136,11 @@ document.getElementById('buySapphireBtn').addEventListener('click', () => {
   if (money >= 6000) {
     money -= 6000;
     baseClickValue = 100;
+    currentMineralName = "Sapphire";
     updateMoney();
     updateClickValue();
+    document.getElementById('buySapphireBtn').disabled = true;
+    document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
   }
 });
 
@@ -126,8 +148,11 @@ document.getElementById('buyRubyBtn').addEventListener('click', () => {
   if (money >= 12000) {
     money -= 12000;
     baseClickValue = 1000;
+    currentMineralName = "Ruby";
     updateMoney();
     updateClickValue();
+    document.getElementById('buyRubyBtn').disabled = true;
+    document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
   }
 });
 
@@ -136,8 +161,11 @@ document.getElementById('buy2xClickBtn').addEventListener('click', () => {
   if (money >= 15000) {
     money -= 15000;
     baseClickValue *= 2; // double the current base value
+    currentMineralName = "2× Click";
     updateMoney();
     updateClickValue();
+    document.getElementById('buy2xClickBtn').disabled = true;
+    document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
   }
 });
 
@@ -147,6 +175,7 @@ document.getElementById('buyAutoClickV1Btn').addEventListener('click', () => {
     money -= 5000;
     startAutoClick(1000); // 1 second interval
     updateMoney();
+    document.getElementById('buyAutoClickV1Btn').disabled = true;
   }
 });
 
@@ -156,57 +185,68 @@ document.getElementById('buyAutoClickV2Btn').addEventListener('click', () => {
     money -= 10000;
     startAutoClick(500); // 0.5 second interval
     updateMoney();
+    document.getElementById('buyAutoClickV2Btn').disabled = true;
   }
 });
 
-// Potion 2× (10 minutes)
+// Potion helpers
+function startPotionTimer() {
+    if (potionTimerInterval) clearInterval(potionTimerInterval);
+    potionTimerInterval = setInterval(() => {
+        const now = Date.now();
+        const diff = potionEnd - now;
+        const el = document.getElementById('potionTimer');
+        if (diff <= 0) {
+            clearInterval(potionTimerInterval);
+            potionTimerInterval = null;
+            el.textContent = '';
+            potionMultiplier = 1;
+            potionEnd = 0;
+        } else {
+            const mins = Math.floor(diff / 60000);
+            const secs = Math.floor((diff % 60000) / 1000);
+            el.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+    }, 1000);
+}
+
 document.getElementById('buy2xPotionBtn').addEventListener('click', () => {
-  if (money >= 1000) {
-    money -= 1000;
-    potionMultiplier = 2;
-    potionEnd = Date.now() + 10 * 60 * 1000; // 10 minutes in ms
-    updateClickValue();
-    const interval = setInterval(() => {
-      if (Date.now() >= potionEnd) {
-        clearInterval(interval);
-        potionMultiplier = 1;
+    if (money >= 1000) {
+        money -= 1000;
+        potionMultiplier = 2;
+        potionEnd = Date.now() + 10 * 60 * 1000; // 10 minutes
         updateClickValue();
-      }
-    }, 1000);
-  }
+        startPotionTimer();
+    }
 });
 
-// Potion 4× (10 minutes)
 document.getElementById('buy4xPotionBtn').addEventListener('click', () => {
-  if (money >= 10000) {
-    money -= 10000;
-    potionMultiplier = 4;
-    potionEnd = Date.now() + 10 * 60 * 1000; // 10 minutes
-    updateClickValue();
-    const interval = setInterval(() => {
-      if (Date.now() >= potionEnd) {
-        clearInterval(interval);
-        potionMultiplier = 1;
+    if (money >= 10000) {
+        money -= 10000;
+        potionMultiplier = 4;
+        potionEnd = Date.now() + 10 * 60 * 1000; // 10 minutes
         updateClickValue();
-      }
-    }, 1000);
-  }
+        startPotionTimer();
+    }
 });
 
 // Auto-click helper
 function startAutoClick(intervalMs) {
-  if (autoClickInterval !== null) {
-    clearInterval(autoClickInterval);
-  }
-  autoClickInterval = setInterval(() => {
-    money += baseClickValue * potionMultiplier;
-    updateMoney();
-  }, intervalMs);
+    if (autoClickInterval !== null) {
+        clearInterval(autoClickInterval);
+    }
+    autoClickInterval = setInterval(() => {
+        money += baseClickValue * potionMultiplier;
+        updateMoney();
+    }, intervalMs);
 }
 
 // Initial display
 updateMoney();
 updateClickValue();
+
+// Set initial button text
+document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
 
 function showCopper() {
   document.getElementById('copperSection').classList.add('active');
