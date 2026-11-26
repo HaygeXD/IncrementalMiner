@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Clicker de Mineração - Cobre</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+        #money { font-size: 2em; margin: 20px; }
+        button { padding: 10px 20px; font-size: 1.2em; }
+    </style>
+</head>
+<body>
+    <h1>Jogo de Clicker de Mineração</h1>
+    <p>Dinheiro ganho: <span id='money'>$0</span></p>
+    <button id='clickBtn'>Mine Copper ($1 per click)</button>
+
+    <script>
+        let money = 0;
+        const moneyEl = document.getElementById('money');
+        const btn = document.getElementById('clickBtn');
+
+        btn.addEventListener('click', () => {
+            money += 1;
+            moneyEl.textContent = '$' + money;
+        });
+    </script>
+</body>
+</html>
