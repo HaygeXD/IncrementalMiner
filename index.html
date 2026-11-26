@@ -34,6 +34,9 @@ button {padding:10px 20px; margin:10px; font-size:1em;}
   <button id="buySilverBtn">Buy Silver ($100) – +$5 per click</button>
   <button id="buyGoldBtn">Buy Gold ($500) – +$10 per click</button>
   <button id="buyDiamondBtn">Buy Diamond ($1500) – +$20 per click</button>
+  <button id="buyPlatinumBtn">Buy Platinum ($3000) – +$50 per click</button>
+  <button id="buySapphireBtn">Buy Sapphire ($6000) – +$100 per click</button>
+  <button id="buyRubyBtn">Buy Ruby ($12000) – +$1000 per click</button>
   <p>Valor do clique: <span id="clickValue">1</span> $ por clique</p>
 </div>
 
@@ -77,6 +80,33 @@ document.getElementById('buyDiamondBtn').addEventListener('click', () => {
   if (money >= 1500) {
     money -= 1500;
     clickValue = 20;
+    updateMoney();
+    updateClickValue();
+  }
+});
+
+document.getElementById('buyPlatinumBtn').addEventListener('click', () => {
+  if (money >= 3000) {
+    money -= 3000;
+    clickValue = 50;
+    updateMoney();
+    updateClickValue();
+  }
+});
+
+document.getElementById('buySapphireBtn').addEventListener('click', () => {
+  if (money >= 6000) {
+    money -= 6000;
+    clickValue = 100;
+    updateMoney();
+    updateClickValue();
+  }
+});
+
+document.getElementById('buyRubyBtn').addEventListener('click', () => {
+  if (money >= 12000) {
+    money -= 12000;
+    clickValue = 1000;
     updateMoney();
     updateClickValue();
   }
