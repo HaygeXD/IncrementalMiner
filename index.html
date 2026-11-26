@@ -37,22 +37,41 @@ button {padding:10px 20px; margin:10px; font-size:1em;}
   <button id="buyPlatinumBtn">Buy Platinum ($3000) – +$50 per click</button>
   <button id="buySapphireBtn">Buy Sapphire ($6000) – +$100 per click</button>
   <button id="buyRubyBtn">Buy Ruby ($12000) – +$1000 per click</button>
+  <button id="buy2xClickBtn">Buy 2× Click ($15,000)</button>
+  <button id="buyAutoClickV1Btn">Buy Auto-Click V1 ($5,000)</button>
+  <button id="buyAutoClickV2Btn">Buy Auto-Click V2 ($10,000)</button>
+  <button id="buy2xPotionBtn">Buy 2× Potion ($1,000)</button>
+  <button id="buy4xPotionBtn">Buy 4× Potion ($10,000)</button>
   <p>Valor do clique: <span id="clickValue">1</span> $ por clique</p>
 </div>
 
 <script>
 let money = 0;
-let clickValue = 1;
+let baseClickValue = 1; // base multiplier from mineral upgrades
+let potionMultiplier = 1; // 1 = none, 2 = 2×, 4 = 4×
+let potionEnd = 0; // timestamp when potion expires
+let autoClickInterval = null; // interval ID for auto-click
 
+function updateMoney() {
+  document.getElementById('money').textContent = '$' + money;
+  document.getElementById('money2').textContent = '$' + money;
+}
+function updateClickValue() {
+  const effective = baseClickValue * potionMultiplier;
+  document.getElementById('clickValue').textContent = effective;
+}
+
+// Click handler (manual)
 document.getElementById('clickBtn').addEventListener('click', () => {
-  money += clickValue;
+  money += baseClickValue * potionMultiplier;
   updateMoney();
 });
 
+// Mineral upgrades
 document.getElementById('buyIronBtn').addEventListener('click', () => {
   if (money >= 20) {
     money -= 20;
-    clickValue = 2;
+    baseClickValue = 2;
     updateMoney();
     updateClickValue();
   }
@@ -61,7 +80,7 @@ document.getElementById('buyIronBtn').addEventListener('click', () => {
 document.getElementById('buySilverBtn').addEventListener('click', () => {
   if (money >= 100) {
     money -= 100;
-    clickValue = 5;
+    baseClickValue = 5;
     updateMoney();
     updateClickValue();
   }
@@ -70,7 +89,7 @@ document.getElementById('buySilverBtn').addEventListener('click', () => {
 document.getElementById('buyGoldBtn').addEventListener('click', () => {
   if (money >= 500) {
     money -= 500;
-    clickValue = 10;
+    baseClickValue = 10;
     updateMoney();
     updateClickValue();
   }
@@ -79,7 +98,7 @@ document.getElementById('buyGoldBtn').addEventListener('click', () => {
 document.getElementById('buyDiamondBtn').addEventListener('click', () => {
   if (money >= 1500) {
     money -= 1500;
-    clickValue = 20;
+    baseClickValue = 20;
     updateMoney();
     updateClickValue();
   }
@@ -88,7 +107,7 @@ document.getElementById('buyDiamondBtn').addEventListener('click', () => {
 document.getElementById('buyPlatinumBtn').addEventListener('click', () => {
   if (money >= 3000) {
     money -= 3000;
-    clickValue = 50;
+    baseClickValue = 50;
     updateMoney();
     updateClickValue();
   }
@@ -97,7 +116,7 @@ document.getElementById('buyPlatinumBtn').addEventListener('click', () => {
 document.getElementById('buySapphireBtn').addEventListener('click', () => {
   if (money >= 6000) {
     money -= 6000;
-    clickValue = 100;
+    baseClickValue = 100;
     updateMoney();
     updateClickValue();
   }
@@ -106,19 +125,83 @@ document.getElementById('buySapphireBtn').addEventListener('click', () => {
 document.getElementById('buyRubyBtn').addEventListener('click', () => {
   if (money >= 12000) {
     money -= 12000;
-    clickValue = 1000;
+    baseClickValue = 1000;
     updateMoney();
     updateClickValue();
   }
 });
 
-function updateMoney() {
-  document.getElementById('money').textContent = '$' + money;
-  document.getElementById('money2').textContent = '$' + money;
-}
+// 2× Click upgrade (permanent)
+document.getElementById('buy2xClickBtn').addEventListener('click', () => {
+  if (money >= 15000) {
+    money -= 15000;
+    baseClickValue *= 2; // double the current base value
+    updateMoney();
+    updateClickValue();
+  }
+});
 
-function updateClickValue() {
-  document.getElementById('clickValue').textContent = clickValue;
+// Auto-Click V1 (1 second)
+document.getElementById('buyAutoClickV1Btn').addEventListener('click', () => {
+  if (money >= 5000) {
+    money -= 5000;
+    startAutoClick(1000); // 1 second interval
+    updateMoney();
+  }
+});
+
+// Auto-Click V2 (0.5 second)
+document.getElementById('buyAutoClickV2Btn').addEventListener('click', () => {
+  if (money >= 10000) {
+    money -= 10000;
+    startAutoClick(500); // 0.5 second interval
+    updateMoney();
+  }
+});
+
+// Potion 2× (10 minutes)
+document.getElementById('buy2xPotionBtn').addEventListener('click', () => {
+  if (money >= 1000) {
+    money -= 1000;
+    potionMultiplier = 2;
+    potionEnd = Date.now() + 10 * 60 * 1000; // 10 minutes in ms
+    updateClickValue();
+    const interval = setInterval(() => {
+      if (Date.now() >= potionEnd) {
+        clearInterval(interval);
+        potionMultiplier = 1;
+        updateClickValue();
+      }
+    }, 1000);
+  }
+});
+
+// Potion 4× (10 minutes)
+document.getElementById('buy4xPotionBtn').addEventListener('click', () => {
+  if (money >= 10000) {
+    money -= 10000;
+    potionMultiplier = 4;
+    potionEnd = Date.now() + 10 * 60 * 1000; // 10 minutes
+    updateClickValue();
+    const interval = setInterval(() => {
+      if (Date.now() >= potionEnd) {
+        clearInterval(interval);
+        potionMultiplier = 1;
+        updateClickValue();
+      }
+    }, 1000);
+  }
+});
+
+// Auto-click helper
+function startAutoClick(intervalMs) {
+  if (autoClickInterval !== null) {
+    clearInterval(autoClickInterval);
+  }
+  autoClickInterval = setInterval(() => {
+    money += baseClickValue * potionMultiplier;
+    updateMoney();
+  }, intervalMs);
 }
 
 // Initial display
