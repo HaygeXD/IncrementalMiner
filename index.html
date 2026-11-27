@@ -1,277 +1,617 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<title>Clicker de Mineração</title>
-<style>
-body {font-family: Arial, sans-serif; text-align:center; margin-top:30px;}
-.tabs {margin-bottom:20px;}
-.tab {padding:10px 20px; cursor:pointer; background:#eee; border:none; margin:0 5px;}
-.tab.active {background:#ccc;}
-.section {display:none; padding:20px;}
-.section.active {display:block;}
-button {padding:10px 20px; margin:10px; font-size:1em;}
-#money, #money2 {font-size:1.5em; margin:10px;}
-#clickValue {font-weight:bold;}
-#potionTimer {margin-top:10px; font-size:0.9em; color:#555;}
-</style>
-</head>
-<body>
-<h1>Clicker de Mineração</h1>
+  <!DOCTYPE html>
+  <html lang="pt-BR">
+  <head>
+  <meta charset="UTF-8">
+  <title>Clicker de Mineração</title>
+  <style>
+  /* ---------- 1️  BACKGROUND & GLOBAL ---------- */
+  body{
+      font-family:Arial,Helvetica,sans-serif;
+      background:#0d0707;                     /* fundo escuro da mina */
+      background-image:
+          radial-gradient(circle at 30% 30%, rgba(255,255,255,.02) 1px, transparent 1px),
+          linear-gradient(135deg, #0b0707, #070403);
+      background-size:cover;
+      color:#eee;
+      margin:0;
+      padding:0;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      text-align:center;
+  }
 
-<div class="tabs">
-  <button class="tab active" onclick="showCopper()">Mine Copper</button>
-  <button class="tab" onclick="showUpgrades()">Upgrades</button>
-</div>
+  /* ---------- 2️  HEADER (dinheiro fixo no topo) ---------- */
+  .header{
+      position:fixed;
+      top:10px;
+      left:50%;
+      transform:translateX(-50%);
+      background:#1c1c1c;
+      padding:6px 20px;
+      border-radius:6px;
+      box-shadow:0 2px 6px rgba(0,0,0,0.6);
+      display:flex;
+      align-items:center;
+      gap:12px;
+      z-index:10;
+  }
+  .header .icon{
+      font-size:1.4em;
+      color:#ffdd00;               /* dourado – diamante */
+  }
+  .header .money-display{
+      font-size:1.2em;
+      color:#ffdd00;
+  }
 
-<div id="copperSection" class="section active">
-  <p>Dinheiro ganho: <span id="money">$0</span></p>
-  <button id="clickBtn">Mine Copper (1$ per click)</button>
-  <div id="potionTimer"></div>
-</div>
+  /* ---------- 3️  TAB BAR ---------- */
+  .tabs{
+      margin-top:80px;               /* espaço para o header fixo */
+      display:flex;
+      gap:8px;
+  }
+  .tab{
+      background:#3a3a3a;
+      color:#fff;
+      padding:8px 16px;
+      border:none;
+      border-radius:6px;
+      cursor:pointer;
+      transition:background .2s;
+  }
+  .tab:hover{background:#444;}
+  .tab.active{background:#555;}
 
-<div id="upgradesSection" class="section">
-  <p>Dinheiro atual: <span id="money2">$0</span></p>
-  <button id="buyIronBtn">Buy Iron ($20) – +$2 per click</button>
-  <button id="buySilverBtn">Buy Silver ($100) – +$5 per click</button>
-  <button id="buyGoldBtn">Buy Gold ($500) – +$10 per click</button>
-  <button id="buyDiamondBtn">Buy Diamond ($1500) – +$20 per click</button>
-  <button id="buyPlatinumBtn">Buy Platinum ($3000) – +$50 per click</button>
-  <button id="buySapphireBtn">Buy Sapphire ($6000) – +$100 per click</button>
-  <button id="buyRubyBtn">Buy Ruby ($12000) – +$1000 per click</button>
-  <button id="buy2xClickBtn">Buy 2× Click ($15,000)</button>
-  <button id="buyAutoClickV1Btn">Buy Auto-Click V1 ($5,000)</button>
-  <button id="buyAutoClickV2Btn">Buy Auto-Click V2 ($10,000)</button>
-  <button id="buy2xPotionBtn">Buy 2× Potion ($1,000)</button>
-  <button id="buy4xPotionBtn">Buy 4× Potion ($10,000)</button>
-  <p>Valor do clique: <span id="clickValue">1</span> $ por clique</p>
-</div>
+  /* ---------- 4️  CONTENIDO ---------- */
+  .section{
+      display:none;
+      padding:30px;
+      background:#2b1b17;               /* tom de pedra */
+      border-radius:8px;
+      box-shadow:0 0 20px rgba(0,0,0,0.7);
+      width:90%;
+      max-width:600px;
+      margin:20px auto;
+      text-align:center;
+  }
+  .section.active{display:block;}
 
-<script>
-let money = 0;
-let baseClickValue = 1; // base multiplier from mineral upgrades
-let currentMineralName = "Copper"; // name displayed on button
-let potionMultiplier = 1; // 1 = none, 2 = 2×, 4 = 4×
-let potionEnd = 0; // timestamp when potion expires
-let autoClickInterval = null; // interval ID for auto-click
-let potionTimerInterval = null; // interval ID for potion countdown
-let milestoneReached = false; // flag to avoid repeated messages
+  /* ---------- 5️  ÁREA DE CLICK (caverna) ---------- */
+  .cave-pit{
+      background:#2b1b17;               /* pedra escura */
+      padding:35px;
+      border:2px solid #444;
+      border-radius:10px;
+      box-shadow:0 0 25px rgba(0,0,0,0.8);
+      text-align:center;
+      margin-top:30px;
+  }
+  #clickBtn{
+      background:#4a2e1c;
+      color:#fff;
+      border:2px solid #777;
+      border-radius:8px;
+      padding:12px 25px;
+      font-size:1.2em;
+      cursor:pointer;
+      transition:all .2s;
+      box-shadow:0 0 12px rgba(0,0,0,0.6);
+  }
+  #clickBtn:active{
+      background:#6d4531;
+      transform:scale(0.95);
+  }
+  #potionTimer{
+      margin-top:15px;
+      font-size:0.95em;
+      color:#aaa;
+  }
 
-function updateMoney() {
-  document.getElementById('money').textContent = '$' + money;
-  document.getElementById('money2').textContent = '$' + money;
-}
-function updateClickValue() {
-  const effective = baseClickValue * potionMultiplier;
-  document.getElementById('clickValue').textContent = effective;
-}
+  /* ---------- 6️  ÁREA DE UPGRADES (cartões) ---------- */
+  .upgrade-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+      gap:15px;
+      margin-top:20px;
+  }
+  .upgrade-card{
+      background:#2c1a1a;
+      border:2px solid #555;
+      border-radius:8px;
+      padding:15px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.5);
+      text-align:center;
+      transition:all .2s;
+  }
+  .upgrade-card:hover{box-shadow:0 4px 12px rgba(0,0,0,0.7);}
+  .upgrade-card.disabled{
+      opacity:0.5;
+      cursor:not-allowed;
+  }
+  .upgrade-card .icon{
+      font-size:1.4em;
+      margin-bottom:8px;
+      color:#ffdd00;
+  }
+  .upgrade-card .name{
+      font-weight:bold;
+      color:#ffdd00;
+      margin-bottom:4px;
+  }
+  .upgrade-card .desc{
+      color:#ccc;
+      margin-bottom:8px;
+  }
+  .upgrade-card .price{
+      font-weight:bold;
+      color:#ffdd00;
+      margin-bottom:10px;
+  }
+  .upgrade-card button{
+      background:#4a2e1c;
+      color:#fff;
+      border:none;
+      padding:8px 12px;
+      border-radius:4px;
+      cursor:pointer;
+      transition:background .2s;
+  }
+  .upgrade-card button:hover{
+      background:#5c4531;
+  }
+  .upgrade-card button:disabled{
+      background:#777;
+      cursor:not-allowed;
+  }
 
-// Click handler (manual)
-document.getElementById('clickBtn').addEventListener('click', () => {
-  money += baseClickValue * potionMultiplier;
+  /* ---------- 7️  ANIMAÇÕES & LIGAÇÕES ---------- */
+  body *{transition:all .2s ease;}
+  button:hover{transform:scale(1.03);}
+  .tab:hover,.upgrade-card:hover{background:#444;}
+
+  /* ---------- 8️  DETAILS DE TEXTO ---------- */
+  h1{
+      margin-top:30px;
+      color:#ffdd00;
+      text-shadow:0 0 6px rgba(0,0,0,0.6);
+  }
+  #money, #money2{
+      font-size:1.6em;
+      margin:8px 0;
+      color:#ffdd00;
+  }
+  #clickValue{
+      font-weight:bold;
+      color:#ffdd00;
+  }
+  </style>
+  </head>
+  <body>
+
+  <!-- ---------- 9️  HEADER FIXO (dinheiro) ---------- -->
+  <div class="header">
+      <span class="icon">💎</span>
+      <span class="money-display" id="money">$0</span>
+  </div>
+
+  <h1>Clicker de Mineração</h1>
+
+  <div class="tabs">
+      <button class="tab active" onclick="showCopper()">Mine Copper</button>
+      <button class="tab" onclick="showUpgrades()">Upgrades</button>
+  </div>
+
+  <!-- ---------- 10️  SEÇÃO CLICK (caverna) ---------- -->
+  <div id="copperSection" class="section active cave-pit">
+      <p>Dinheiro ganho: <span id="moneySection">$0</span></p>
+      <button id="clickBtn">Mine Copper (1$ per click)</button>
+      <div id="potionTimer"></div>
+  </div>
+
+  <!-- ---------- 11️  SEÇÃO UPGRADES ---------- -->
+  <div id="upgradesSection" class="section">
+      <p>Dinheiro atual: <span id="money2">$0</span></p>
+
+      <div class="upgrade-grid">
+          <div class="upgrade-card" id="cardIron">
+              <div class="icon">⛏️</div>
+              <div class="name">Iron</div>
+              <div class="desc">+$2 por clique</div>
+              <div class="price">$20</div>
+              <button id="buyIronBtn" class="upgrade-btn">Buy</button>
+          </div>
+
+          <div class="upgrade-card" id="cardSilver">
+              <div class="icon">💎</div>
+              <div class="name">Silver</div>
+              <div class="desc">+$5 por clique</div>
+              <div class="price">$100</div>
+              <button id="buySilverBtn" class="upgrade-btn">Buy</button>
+          </div>
+
+          <div class="upgrade-card" id="cardGold">
+              <div class="icon">⛏️</div>
+              <div class="name">Gold</div>
+              <div class="desc">+$10 por clique</div>
+              <div class="price">$500</div>
+              <button id="buyGoldBtn" class="upgrade-btn">Buy</button>
+          </div>
+
+          <div class="upgrade-card" id="cardDiamond">
+              <div class="icon">💎</div>
+              <div class="name">Diamond</div>
+              <div class="desc">+$20 per click</div>
+              <div class="price">$1500</div>
+              <button id="buyDiamondBtn" class="upgrade-btn">Buy</button>
+          </div>
+
+          <div class="upgrade-card" id="cardPlatinum">
+              <div class="icon">⚔️</div>
+              <div class="name">Platinum</div>
+              <div class="desc">+$50 per click</div>
+              <div class="price">$3000</div>
+              <button id="buyPlatinumBtn" class="upgrade-btn">Buy</button>
+          </div>
+
+          <div class="upgrade-card" id="cardSapphire">
+              <div class="icon">💎</div>
+              <div class="name">Sapphire</div>
+              <div class="desc">+$100 per click</div>
+              <div class="price">$6000</div>
+              <button id="buySapphireBtn" class="upgrade-btn">Buy</button>
+          </div>
+
+          <div class="upgrade-card" id="cardRuby">
+              <div class="icon">💎</div>
+              <div class="name">Ruby</div>
+              <div class="desc">+$1000 per click</div>
+              <div class="price">$12000</div>
+              <button id="buyRubyBtn" class="upgrade-btn">Buy</button>
+          </div>
+
+          <div class="upgrade-card" id="card2xClick">
+              <div class="icon">⚡</div>
+              <div class="name">2× Click</div>
+              <div class="desc">Dobra o valor do clique</div>
+              <div class="price">$15,000</div>
+              <button id="buy2xClickBtn" class="upgrade-btn">Buy</button>
+          </div>
+
+          <div class="upgrade-card" id="cardAutoV1">
+              <div class="icon">⚙️</div>
+              <div class="name">Auto‑Click V1</div>
+              <div class="desc">Clique a cada 1 s</div>
+              <div class="price">$5,000</div>
+              <button id="buyAutoClickV1Btn" class="upgrade-btn">Buy</button>
+          </div>
+
+          <div class="upgrade-card" id="cardAutoV2">
+              <div class="icon">⚙️</div>
+              <div class="name">Auto‑Click V2</div>
+              <div class="desc">Clique a cada 0,5 s</div>
+              <div class="price">$10,000</div>
+              <button id="buyAutoClickV2Btn" class="upgrade-btn">Buy</button>
+          </div>
+
+          <div class="upgrade-card" id="card2xPotion">
+              <div class="icon">🧪 </div>
+              <div class="name">2× Potion</div>
+              <div class="desc">Duplica o clique por 10 min</div>
+              <div class="price">$1,000</div>
+              <button id="buy2xPotionBtn" class="upgrade-btn">Buy</button>
+          </div>
+
+          <div class="upgrade-card" id="card4xPotion">
+              <div class="icon">🧪 </div>
+              <div class="name">4× Potion</div>
+              <div class="desc">Quadruplica o clique por 10 min</div>
+              <div class="price">$10,000</div>
+              <button id="buy4xPotionBtn" class="upgrade-btn">Buy</button>
+          </div>
+      </div>
+  </div>
+
+  <script type="text/plain" id="legacyScript">
+  /* ---------- 12️  VARIÁVEIS E FUNÇÕES ---------- */
+  let money = 0;
+  let baseClickValue = 1;               // multiplicador base (minérios)
+  let currentMineralName = "Copper";    // nome exibido no botão de clique
+  let potionMultiplier = 1;             // 1 = nada, 2 = 2×, 4 = 4×
+  let potionEnd = 0;                    // timestamp da expiração da poção
+  let autoClickInterval = null;         // intervalo do auto‑click
+  let potionTimerInterval = null;       // intervalo da contagem da poção
+  let milestoneReached = false;         // evita mensagens repetidas
+
+  function updateMoney(){ document.getElementById('money').textContent = '$'+money;
+  document.getElementById('money2').textContent = '$'+money; }
+  function updateClickValue(){ const eff = baseClickValue * potionMultiplier;
+  document.getElementById('clickValue').textContent = eff; }
+
+  /* ---------- 12.1  CLICK MANUAL ---------- */
+  document.getElementById('clickBtn').addEventListener('click',()=>{
+      money += baseClickValue * potionMultiplier;
+      updateMoney();
+      checkMilestone();
+  });
+
+  /* ---------- 12.2  UPGRADES DE MINÉRIO ---------- */
+  document.getElementById('buyIronBtn').addEventListener('click',()=>{
+      if(money>=20){ money-=20; baseClickValue=2; currentMineralName="Iron"; updateMoney(); updateClickValue();
+  document.getElementById('buyIronBtn').disabled=true;
+  document.getElementById('clickBtn').textContent=`${currentMineralName} (${baseClickValue}$ per click)`; }
+  );
+  document.getElementById('buySilverBtn').addEventListener('click',()=>{
+      if(money>=100){ money-=100; baseClickValue=5; currentMineralName="Silver"; updateMoney(); updateClickValue();
+  document.getElementById('buySilverBtn').disabled=true;
+  document.getElementById('clickBtn').textContent=`${currentMineralName} (${baseClickValue}$ per click)`; }
+  );
+  document.getElementById('buyGoldBtn').addEventListener('click',()=>{
+      if(money>=500){ money-=500; baseClickValue=10; currentMineralName="Gold"; updateMoney(); updateClickValue();
+  document.getElementById('buyGoldBtn').disabled=true;
+  document.getElementById('clickBtn').textContent=`${currentMineralName} (${baseClickValue}$ per click)`; }
+  );
+  document.getElementById('buyDiamondBtn').addEventListener('click',()=>{
+      if(money>=1500){ money-=1500; baseClickValue=20; currentMineralName="Diamond"; updateMoney(); updateClickValue();
+  document.getElementById('buyDiamondBtn').disabled=true;
+  document.getElementById('clickBtn').textContent=`${currentMineralName} (${baseClickValue}$ per click)`; }
+  );
+  document.getElementById('buyPlatinumBtn').addEventListener('click',()=>{
+      if(money>=3000){ money-=3000; baseClickValue=50; currentMineralName="Platinum"; updateMoney(); updateClickValue();
+  document.getElementById('buyPlatinumBtn').disabled=true;
+  document.getElementById('clickBtn').textContent=`${currentMineralName} (${baseClickValue}$ per click)`; }
+  );
+  document.getElementById('buySapphireBtn').addEventListener('click',()=>{
+      if(money>=6000){ money-=6000; baseClickValue=100; currentMineralName="Sapphire"; updateMoney();
+  updateClickValue(); document.getElementById('buySapphireBtn').disabled=true;
+  document.getElementById('clickBtn').textContent=`${currentMineralName} (${baseClickValue}$ per click)`; }
+  );
+  document.getElementById('buyRubyBtn').addEventListener('click',()=>{
+      if(money>=12000){ money-=12000; baseClickValue=1000; currentMineralName="Ruby"; updateMoney(); updateClickValue();
+  document.getElementById('buyRubyBtn').disabled=true;
+  document.getElementById('clickBtn').textContent=`${currentMineralName} (${baseClickValue}$ per click)`; }
+  });
+
+  /* ---------- 12.3  UPGRADE 2× CLICK ---------- */
+  document.getElementById('buy2xClickBtn').addEventListener('click',()=>{
+      if(money>=15000){ money-=15000; baseClickValue*=2; currentMineralName="2× Click"; updateMoney();
+  updateClickValue(); document.getElementById('buy2xClickBtn').disabled=true;
+  document.getElementById('clickBtn').textContent=`${currentMineralName} (${baseClickValue}$ per click)`; }
+  );
+
+  /* ---------- 12.4  AUTO‑CLICK ---------- */
+  function startAutoClick(ms){
+      if(autoClickInterval!==null){ clearInterval(autoClickInterval); }
+      autoClickInterval=setInterval(()=>{ money+=baseClickValue*potionMultiplier; updateMoney(); checkMilestone();
+  },ms);
+  }
+  document.getElementById('buyAutoClickV1Btn').addEventListener('click',()=>{
+      if(money>=5000){ money-=5000; startAutoClick(1000); document.getElementById('buyAutoClickV1Btn').disabled=true; }
+  ;
+  document.getElementById('buyAutoClickV2Btn').addEventListener('click',()=>{
+      if(money>=10000){ money-=10000; startAutoClick(500); document.getElementById('buyAutoClickV2Btn').disabled=true; }
+  ;
+
+      /* ---------- 12.5  POÇÕES ---------- */
+      document.getElementById('buy2xPotionBtn').addEventListener('click',()=>{
+          if(money>=1000){
+              money-=1000;
+              potionMultiplier=2;
+              potionEnd=Date.now()+10*60*1000;   // 10 min
+              updateClickValue();
+              startPotionTimer();
+          }
+      );
+
+      document.getElementById('buy4xPotionBtn').addEventListener('click',()=>{
+          if(money>=10000){
+              money-=10000;
+              potionMultiplier=4;
+              potionEnd=Date.now()+10*60*1000;   // 10 min
+              updateClickValue();
+              startPotionTimer();
+          }
+      );
+  }
+
+  /* ---------- 12.6  CONTAGEM DE TEMPO DAS POÇÕES ---------- */
+  function startPotionTimer(){
+      if(potionTimerInterval) clearInterval(potionTimerInterval);
+      potionTimerInterval=setInterval(()=>{
+          const now=Date.now();
+          const diff=potionEnd-now;
+          const el=document.getElementById('potionTimer');
+          if(diff<=0){
+              clearInterval(potionTimerInterval);
+              potionTimerInterval=null;
+              el.textContent='';
+              potionMultiplier=1;
+              potionEnd=0;
+          }else{
+              const mins=Math.floor(diff/60000);
+              const secs=Math.floor((diff%60000)/1000);
+              el.textContent=`${mins}:${secs.toString().padStart(2,'0')}`;
+          }
+      },1000);
+  }
+
+  /* ---------- 12.7  VERIFICAÇÃO DE MILESTONE (1 milhão) ---------- */
+  function checkMilestone(){
+      if(money>=1000000 && !milestoneReached){
+          milestoneReached=true;
+          if(confirm("Parabéns, você se tornou um milionário! Deseja jogar novamente?")){
+              location.reload();               // reinicia o jogo
+          }
+      }
+  }
+
+  /* ---------- 12.8  INICIALIZAÇÃO ---------- */
+  updateMoney(),
+  updateClickValue();
+  document.getElementById('clickBtn').textContent=`${currentMineralName} (${baseClickValue}$ per click)`;
+  function showCopper(){ document.getElementById('copperSection').classList.add('active');
+  document.getElementById('upgradesSection').classList.remove('active'); }
+  function showUpgrades(){ document.getElementById('upgradesSection').classList.add('active');
+  document.getElementById('copperSection').classList.remove('active'); }
+  </script>
+
+  <script>
+  let money = 0;
+  let baseClickValue = 1;
+  let currentMineralName = "Copper";
+  let potionMultiplier = 1;
+  let potionEnd = 0;
+  let autoClickInterval = null;
+  let potionTimerInterval = null;
+  let milestoneReached = false;
+
+  function updateMoney(){
+      document.getElementById('money').textContent = '$' + money;
+      document.getElementById('moneySection').textContent = '$' + money;
+      document.getElementById('money2').textContent = '$' + money;
+  }
+
+  function updateClickValue(){
+      const effectiveValue = baseClickValue * potionMultiplier;
+      document.getElementById('clickBtn').textContent =
+          `Mine ${currentMineralName} (${effectiveValue}$ per click)`;
+  }
+
+  function mine(){
+      money += baseClickValue * potionMultiplier;
+      updateMoney();
+      checkMilestone();
+  }
+
+  document.getElementById('clickBtn').addEventListener('click', mine);
+
+  function buyMineral(buttonId, cardId, cost, value, mineralName){
+      document.getElementById(buttonId).addEventListener('click', ()=>{
+          if(money >= cost){
+              money -= cost;
+              baseClickValue = value;
+              currentMineralName = mineralName;
+              document.getElementById(cardId).classList.add('disabled');
+              document.getElementById(buttonId).disabled = true;
+              updateMoney();
+              updateClickValue();
+          }
+      });
+  }
+
+  buyMineral('buyIronBtn', 'cardIron', 20, 2, 'Iron');
+  buyMineral('buySilverBtn', 'cardSilver', 100, 5, 'Silver');
+  buyMineral('buyGoldBtn', 'cardGold', 500, 10, 'Gold');
+  buyMineral('buyDiamondBtn', 'cardDiamond', 1500, 20, 'Diamond');
+  buyMineral('buyPlatinumBtn', 'cardPlatinum', 3000, 50, 'Platinum');
+  buyMineral('buySapphireBtn', 'cardSapphire', 6000, 100, 'Sapphire');
+  buyMineral('buyRubyBtn', 'cardRuby', 12000, 1000, 'Ruby');
+
+  document.getElementById('buy2xClickBtn').addEventListener('click', ()=>{
+      if(money >= 15000){
+          money -= 15000;
+          baseClickValue *= 2;
+          document.getElementById('card2xClick').classList.add('disabled');
+          document.getElementById('buy2xClickBtn').disabled = true;
+          updateMoney();
+          updateClickValue();
+      }
+  });
+
+  function startAutoClick(ms){
+      if(autoClickInterval !== null){
+          clearInterval(autoClickInterval);
+      }
+      autoClickInterval = setInterval(mine, ms);
+  }
+
+  document.getElementById('buyAutoClickV1Btn').addEventListener('click', ()=>{
+      if(money >= 5000){
+          money -= 5000;
+          startAutoClick(1000);
+          document.getElementById('cardAutoV1').classList.add('disabled');
+          document.getElementById('buyAutoClickV1Btn').disabled = true;
+          updateMoney();
+      }
+  });
+
+  document.getElementById('buyAutoClickV2Btn').addEventListener('click', ()=>{
+      if(money >= 10000){
+          money -= 10000;
+          startAutoClick(500);
+          document.getElementById('cardAutoV2').classList.add('disabled');
+          document.getElementById('buyAutoClickV2Btn').disabled = true;
+          updateMoney();
+      }
+  });
+
+  function activatePotion(multiplier){
+      potionMultiplier = multiplier;
+      potionEnd = Date.now() + 10 * 60 * 1000;
+      updateMoney();
+      updateClickValue();
+      startPotionTimer();
+  }
+
+  document.getElementById('buy2xPotionBtn').addEventListener('click', ()=>{
+      if(money >= 1000){
+          money -= 1000;
+          activatePotion(2);
+      }
+  });
+
+  document.getElementById('buy4xPotionBtn').addEventListener('click', ()=>{
+      if(money >= 10000){
+          money -= 10000;
+          activatePotion(4);
+      }
+  });
+
+  function startPotionTimer(){
+      if(potionTimerInterval !== null){
+          clearInterval(potionTimerInterval);
+      }
+      potionTimerInterval = setInterval(()=>{
+          const diff = potionEnd - Date.now();
+          const timer = document.getElementById('potionTimer');
+          if(diff <= 0){
+              clearInterval(potionTimerInterval);
+              potionTimerInterval = null;
+              timer.textContent = '';
+              potionMultiplier = 1;
+              potionEnd = 0;
+              updateClickValue();
+          }else{
+              const mins = Math.floor(diff / 60000);
+              const secs = Math.floor((diff % 60000) / 1000);
+              timer.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+          }
+      }, 1000);
+  }
+
+  function checkMilestone(){
+      if(money >= 1000000 && !milestoneReached){
+          milestoneReached = true;
+          if(confirm("Parabéns, você se tornou um milionário! Deseja jogar novamente?")){
+              location.reload();
+          }
+      }
+  }
+
+  function showCopper(){
+      document.getElementById('copperSection').classList.add('active');
+      document.getElementById('upgradesSection').classList.remove('active');
+  }
+
+  function showUpgrades(){
+      document.getElementById('upgradesSection').classList.add('active');
+      document.getElementById('copperSection').classList.remove('active');
+  }
+
   updateMoney();
-  checkMilestone();
-});
+  updateClickValue();
+  </script>
+  </body>
+  </html>
 
-// Mineral upgrades
-document.getElementById('buyIronBtn').addEventListener('click', () => {
-  if (money >= 20) {
-    money -= 20;
-    baseClickValue = 2;
-    currentMineralName = "Iron";
-    updateMoney();
-    updateClickValue();
-    document.getElementById('buyIronBtn').disabled = true;
-    document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
-  }
-});
-
-document.getElementById('buySilverBtn').addEventListener('click', () => {
-  if (money >= 100) {
-    money -= 100;
-    baseClickValue = 5;
-    currentMineralName = "Silver";
-    updateMoney();
-    updateClickValue();
-    document.getElementById('buySilverBtn').disabled = true;
-    document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
-  }
-});
-
-document.getElementById('buyGoldBtn').addEventListener('click', () => {
-  if (money >= 500) {
-    money -= 500;
-    baseClickValue = 10;
-    currentMineralName = "Gold";
-    updateMoney();
-    updateClickValue();
-    document.getElementById('buyGoldBtn').disabled = true;
-    document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
-  }
-});
-
-document.getElementById('buyDiamondBtn').addEventListener('click', () => {
-  if (money >= 1500) {
-    money -= 1500;
-    baseClickValue = 20;
-    currentMineralName = "Diamond";
-    updateMoney();
-    updateClickValue();
-    document.getElementById('buyDiamondBtn').disabled = true;
-    document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
-  }
-});
-
-document.getElementById('buyPlatinumBtn').addEventListener('click', () => {
-  if (money >= 3000) {
-    money -= 3000;
-    baseClickValue = 50;
-    currentMineralName = "Platinum";
-    updateMoney();
-    updateClickValue();
-    document.getElementById('buyPlatinumBtn').disabled = true;
-    document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
-  }
-});
-
-document.getElementById('buySapphireBtn').addEventListener('click', () => {
-  if (money >= 6000) {
-    money -= 6000;
-    baseClickValue = 100;
-    currentMineralName = "Sapphire";
-    updateMoney();
-    updateClickValue();
-    document.getElementById('buySapphireBtn').disabled = true;
-    document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
-  }
-});
-
-document.getElementById('buyRubyBtn').addEventListener('click', () => {
-  if (money >= 12000) {
-    money -= 12000;
-    baseClickValue = 1000;
-    currentMineralName = "Ruby";
-    updateMoney();
-    updateClickValue();
-    document.getElementById('buyRubyBtn').disabled = true;
-    document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
-  }
-});
-
-// 2× Click upgrade (permanent)
-document.getElementById('buy2xClickBtn').addEventListener('click', () => {
-  if (money >= 15000) {
-    money -= 15000;
-    baseClickValue *= 2; // double the current base value
-    currentMineralName = "2× Click";
-    updateMoney();
-    updateClickValue();
-    document.getElementById('buy2xClickBtn').disabled = true;
-    document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
-  }
-});
-
-// Auto-Click V1 (1 second)
-document.getElementById('buyAutoClickV1Btn').addEventListener('click', () => {
-  if (money >= 5000) {
-    money -= 5000;
-    startAutoClick(1000); // 1 second interval
-    updateMoney();
-    document.getElementById('buyAutoClickV1Btn').disabled = true;
-  }
-});
-
-// Auto-Click V2 (0.5 second)
-document.getElementById('buyAutoClickV2Btn').addEventListener('click', () => {
-  if (money >= 10000) {
-    money -= 10000;
-    startAutoClick(500); // 0.5 second interval
-    updateMoney();
-    document.getElementById('buyAutoClickV2Btn').disabled = true;
-  }
-});
-
-// Potion helpers
-function startPotionTimer() {
-    if (potionTimerInterval) clearInterval(potionTimerInterval);
-    potionTimerInterval = setInterval(() => {
-        const now = Date.now();
-        const diff = potionEnd - now;
-        const el = document.getElementById('potionTimer');
-        if (diff <= 0) {
-            clearInterval(potionTimerInterval);
-            potionTimerInterval = null;
-            el.textContent = '';
-            potionMultiplier = 1;
-            potionEnd = 0;
-        } else {
-            const mins = Math.floor(diff / 60000);
-            const secs = Math.floor((diff % 60000) / 1000);
-            el.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
-        }
-    }, 1000);
-}
-
-document.getElementById('buy2xPotionBtn').addEventListener('click', () => {
-  if (money >= 1000) {
-    money -= 1000;
-    potionMultiplier = 2;
-    potionEnd = Date.now() + 10 * 60 * 1000; // 10 minutes
-    updateClickValue();
-    startPotionTimer();
-  }
-});
-
-document.getElementById('buy4xPotionBtn').addEventListener('click', () => {
-  if (money >= 10000) {
-    money -= 10000;
-    potionMultiplier = 4;
-    potionEnd = Date.now() + 10 * 60 * 1000; // 10 minutes
-    updateClickValue();
-    startPotionTimer();
-  }
-});
-
-// Auto-click helper
-function startAutoClick(intervalMs) {
-  if (autoClickInterval !== null) {
-    clearInterval(autoClickInterval);
-  }
-  autoClickInterval = setInterval(() => {
-    money += baseClickValue * potionMultiplier;
-    updateMoney();
-    checkMilestone();
-  }, intervalMs);
-}
-
-// Milestone check
-function checkMilestone() {
-  if (money >= 1000000 && !milestoneReached) {
-    milestoneReached = true;
-    if (confirm("Parabéns, você se tornou um milionário! Deseja jogar novamente?")) {
-      // reload to reset the game
-      location.reload();
-    } else {
-      // continue playing; nothing else to do
-    }
-  }
-}
-
-// Initial display
-updateMoney();
-updateClickValue();
-
-// Set initial button text
-document.getElementById('clickBtn').textContent = `${currentMineralName} (${baseClickValue}$ per click)`;
-
-function showCopper() {
-  document.getElementById('copperSection').classList.add('active');
-  document.getElementById('upgradesSection').classList.remove('active');
-}
-function showUpgrades() {
-  document.getElementById('upgradesSection').classList.add('active');
-  document.getElementById('copperSection').classList.remove('active');
-}
-</script>
-</body>
-</html>
