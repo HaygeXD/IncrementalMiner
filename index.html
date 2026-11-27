@@ -55,6 +55,7 @@ let potionMultiplier = 1; // 1 = none, 2 = 2×, 4 = 4×
 let potionEnd = 0; // timestamp when potion expires
 let autoClickInterval = null; // interval ID for auto-click
 let potionTimerInterval = null; // interval ID for potion countdown
+let milestoneReached = false; // flag to avoid repeated messages
 
 function updateMoney() {
   document.getElementById('money').textContent = '$' + money;
@@ -69,6 +70,7 @@ function updateClickValue() {
 document.getElementById('clickBtn').addEventListener('click', () => {
   money += baseClickValue * potionMultiplier;
   updateMoney();
+  checkMilestone();
 });
 
 // Mineral upgrades
@@ -211,34 +213,48 @@ function startPotionTimer() {
 }
 
 document.getElementById('buy2xPotionBtn').addEventListener('click', () => {
-    if (money >= 1000) {
-        money -= 1000;
-        potionMultiplier = 2;
-        potionEnd = Date.now() + 10 * 60 * 1000; // 10 minutes
-        updateClickValue();
-        startPotionTimer();
-    }
+  if (money >= 1000) {
+    money -= 1000;
+    potionMultiplier = 2;
+    potionEnd = Date.now() + 10 * 60 * 1000; // 10 minutes
+    updateClickValue();
+    startPotionTimer();
+  }
 });
 
 document.getElementById('buy4xPotionBtn').addEventListener('click', () => {
-    if (money >= 10000) {
-        money -= 10000;
-        potionMultiplier = 4;
-        potionEnd = Date.now() + 10 * 60 * 1000; // 10 minutes
-        updateClickValue();
-        startPotionTimer();
-    }
+  if (money >= 10000) {
+    money -= 10000;
+    potionMultiplier = 4;
+    potionEnd = Date.now() + 10 * 60 * 1000; // 10 minutes
+    updateClickValue();
+    startPotionTimer();
+  }
 });
 
 // Auto-click helper
 function startAutoClick(intervalMs) {
-    if (autoClickInterval !== null) {
-        clearInterval(autoClickInterval);
+  if (autoClickInterval !== null) {
+    clearInterval(autoClickInterval);
+  }
+  autoClickInterval = setInterval(() => {
+    money += baseClickValue * potionMultiplier;
+    updateMoney();
+    checkMilestone();
+  }, intervalMs);
+}
+
+// Milestone check
+function checkMilestone() {
+  if (money >= 1000000 && !milestoneReached) {
+    milestoneReached = true;
+    if (confirm("Parabéns, você se tornou um milionário! Deseja jogar novamente?")) {
+      // reload to reset the game
+      location.reload();
+    } else {
+      // continue playing; nothing else to do
     }
-    autoClickInterval = setInterval(() => {
-        money += baseClickValue * potionMultiplier;
-        updateMoney();
-    }, intervalMs);
+  }
 }
 
 // Initial display
